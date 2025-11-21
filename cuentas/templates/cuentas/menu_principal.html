@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Principal - Sistema de Huellas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .welcome-section h1 {
+            color: #2d3748;
+            font-size: 2.2em;
+            margin-bottom: 5px;
+        }
+
+        .welcome-section p {
+            color: #718096;
+            font-size: 1.1em;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-info .username {
+            font-weight: bold;
+            color: #4a5568;
+            font-size: 1.2em;
+        }
+
+        .logout-btn {
+            background: #e53e3e;
+            color: white;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 8px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c53030;
+        }
+
+        .query-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .query-section h2 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .query-input {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .query-input textarea {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+            transition: border-color 0.3s;
+        }
+
+        .query-input textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .execute-btn {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .execute-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
+        }
+
+        .query-examples {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .query-examples h4 {
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+
+        .query-examples code {
+            background: #edf2f7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #2d3748;
+        }
+
+        .data-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            color: #2d3748;
+            font-size: 1.5em;
+        }
+
+        .total-records {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .data-table th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #4a5568;
+        }
+
+        .data-table tr:hover {
+            background: #f7fafc;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .error-message {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #f56565;
+        }
+
+        .success-message {
+            background: #c6f6d5;
+            color: #276749;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #48bb78;
+        }
+
+        .refresh-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: background 0.3s;
+        }
+
+        .refresh-btn:hover {
+            background: #3182ce;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="welcome-section">
+                <h1>🎯 Panel de Control</h1>
+                <p>Sistema de Autenticación Biométrica</p>
+            </div>
+            <div class="user-info">
+                <div class="username">👤 {{ user.username }}</div>
+                <div class="session-info">
+                    {% if request.session.huella_verificada %}
+                    <span style="color: #48bb78;">✅ Huella verificada</span>
+                    {% endif %}
+                </div>
+                <a href="{% url 'logout' %}" class="logout-btn">🚪 Cerrar Sesión</a>
+            </div>
+        </div>
+
+        <!-- Query Section -->
+        <div class="query-section">
+            <h2>🔍 Consulta Personalizada</h2>
+            <div class="query-input">
+                <textarea id="queryInput" placeholder="Ejemplo: SELECT * FROM personas_reniec WHERE edad > 30 LIMIT 10"></textarea>
+                <button class="execute-btn" onclick="ejecutarQuery()">⚡ Ejecutar Query</button>
+            </div>
+            <div class="query-examples">
+                <h4>💡 Ejemplos de consultas:</h4>
+                <p><code>SELECT * FROM personas_reniec LIMIT 10</code> - Primeros 10 registros</p>
+                <p><code>SELECT * FROM personas_reniec WHERE edad BETWEEN 25 AND 40</code> - Por rango de edad</p>
+                <p><code>SELECT * FROM personas_reniec ORDER BY RANDOM() LIMIT 5</code> - 5 registros aleatorios</p>
+            </div>
+        </div>
+
+        <!-- Data Section -->
+        <div class="data-section">
+            <div class="section-header">
+                <h2>📊 Datos de Personas (RENIEC)</h2>
+                <div>
+                    <span class="total-records" id="totalRecords">
+                        {% if total_registros %}
+                            {{ total_registros }} registros
+                        {% else %}
+                            Cargando...
+                        {% endif %}
+                    </span>
+                    <button class="refresh-btn" onclick="cargarDatosIniciales()">🔄 Actualizar</button>
+                </div>
+            </div>
+
+            {% if error %}
+            <div class="error-message">
+                ❌ {{ error }}
+            </div>
+            {% endif %}
+
+            <div id="queryResult"></div>
+
+            <div class="table-container">
+                {% if personas %}
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                {% for key in personas.0.keys %}
+                                    <th>{{ key|title }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody id="dataTableBody">
+                            {% for persona in personas %}
+                                <tr>
+                                    {% for value in persona.values %}
+                                        <td>{{ value }}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="loading" id="loadingMessage">
+                        📥 Cargando datos...
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ejecutar query personalizada
+        async function ejecutarQuery() {
+            const query = document.getElementById('queryInput').value.trim();
+            const resultDiv = document.getElementById('queryResult');
+            const tableBody = document.getElementById('dataTableBody');
+            const loadingMessage = document.getElementById('loadingMessage');
+            const totalRecords = document.getElementById('totalRecords');
+
+            if (!query) {
+                resultDiv.innerHTML = '<div class="error-message">❌ Por favor, ingrese una consulta SQL</div>';
+                return;
+            }
+
+            resultDiv.innerHTML = '<div class="loading">⏳ Ejecutando consulta...</div>';
+            
+            try {
+                const response = await fetch('/cuentas/ejecutar-query/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: new URLSearchParams({
+                        'query': query
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.innerHTML = `<div class="success-message">✅ Consulta ejecutada correctamente. Mostrando ${data.total} registros</div>`;
+                    
+                    // Actualizar tabla
+                    if (data.personas && data.personas.length > 0) {
+                        if (loadingMessage) loadingMessage.style.display = 'none';
+                        
+                        // Reconstruir tabla
+                        let newTableBody = '';
+                        
+                        // Crear filas
+                        data.personas.forEach(persona => {
+                            newTableBody += '<tr>';
+                            Object.values(persona).forEach(value => {
+                                newTableBody += `<td>${value}</td>`;
+                            });
+                            newTableBody += '</tr>';
+                        });
+                        
+                        tableBody.innerHTML = newTableBody;
+                        totalRecords.textContent = `${data.total} registros`;
+                    } else {
+                        tableBody.innerHTML = '<tr><td colspan="100" style="text-align: center; padding: 40px; color: #718096;">No se encontraron resultados</td></tr>';
+                    }
+                } else {
+                    resultDiv.innerHTML = `<div class="error-message">❌ Error: ${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error-message">❌ Error de conexión: ${error}</div>`;
+            }
+        }
+
+        // Cargar datos iniciales
+        async function cargarDatosIniciales() {
+            const resultDiv = document.getElementById('queryResult');
+            const tableBody = document.getElementById('dataTableBody');
+            const loadingMessage = document.getElementById('loadingMessage');
+            const totalRecords = document.getElementById('totalRecords');
+
+            resultDiv.innerHTML = '<div class="loading">⏳ Cargando datos iniciales...</div>';
+            
+            try {
+                // Recargar la página para obtener datos iniciales
+                window.location.reload();
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error-message">❌ Error al cargar datos: ${error}</div>`;
+            }
+        }
+
+        // Permitir ejecutar query con Ctrl+Enter
+        document.getElementById('queryInput').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                ejecutarQuery();
+            }
+        });
+
+    </script>
+</body>
+</html>

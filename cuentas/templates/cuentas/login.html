@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioAuth - Sistema Biométrico</title>
+    <style>
+        /* ==================== RESET GENERAL ==================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+}
+
+/* ==================== CONTENEDOR PRINCIPAL ==================== */
+.login-container {
+    background: rgba(255, 255, 255, 0.93);
+    backdrop-filter: blur(20px);
+    border-radius: 22px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.22);
+    padding: 40px;
+    width: 100%;
+    max-width: 1100px;   /* ADAPTADO A 2 COLUMNAS */
+    position: relative;
+    overflow: hidden;
+}
+
+/* ==================== HEADER ==================== */
+.login-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.logo {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 20px;
+    position: relative;
+}
+
+.fingerprint-icon {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2.2em;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50%     { transform: scale(1.06); }
+}
+
+.lock-animation {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.6em;
+    opacity: 0;
+    transition: all 0.5s ease;
+}
+
+.login-container.authenticated .lock-animation {
+    opacity: 1;
+    animation: unlock 1s ease;
+}
+
+@keyframes unlock {
+    0%   { transform: translate(-50%, -50%) rotate(0deg); }
+    50%  { transform: translate(-50%, -50%) rotate(-18deg); }
+    100% { transform: translate(-50%, -50%) rotate(0deg); }
+}
+
+h1 {
+    color: #2d3748;
+    font-size: 2.4em;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.subtitle {
+    color: #718096;
+    font-size: 1.15em;
+}
+
+/* ==================== LAYOUT 2 COLUMNAS ==================== */
+.login-columns {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+}
+
+/* ==================== FORMULARIO (IZQUIERDA) ==================== */
+.login-left {
+    flex: 1;
+    background: rgba(255,255,255,0.75);
+    padding: 28px;
+    border-radius: 18px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+    min-width: 380px;
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: #4a5568;
+    font-weight: 600;
+    font-size: 0.95em;
+}
+
+.input-with-icon {
+    position: relative;
+}
+
+.input-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #a0aec0;
+}
+
+input[type="text"],
+input[type="password"],
+select {
+    width: 100%;
+    padding: 15px 15px 15px 45px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 16px;
+    background: white;
+    transition: all 0.3s ease;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    transform: translateY(-2px);
+}
+
+.btn {
+    width: 100%;
+    padding: 18px;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    margin-top: 10px;
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(102, 126, 234, 0.3);
+}
+
+/* ==================== PANEL BIOMÉTRICO (DERECHA) ==================== */
+.login-right {
+    flex: 1;
+    background: rgba(255,255,255,0.75);
+    padding: 28px;
+    border-radius: 18px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+    min-width: 380px;
+}
+
+.sensor-section {
+    background: linear-gradient(135deg, #f8fafc, #edf2f7);
+    padding: 28px;
+    border-radius: 16px;
+    border: 2px dashed #cbd5e0;
+    transition: all 0.3s ease;
+}
+
+.sensor-section:hover {
+    border-color: #667eea;
+    transform: translateY(-2px);
+}
+
+.sensor-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.sensor-icon {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, #48bb78, #38a169);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    margin-right: 15px;
+    font-size: 1.3em;
+    animation: scan 3s infinite;
+}
+
+@keyframes scan {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(1.1); opacity: 0.82; }
+}
+
+.sensor-title {
+    font-size: 1.35em;
+    color: #2d3748;
+    font-weight: 600;
+}
+
+.sensor-controls {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.sensor-btn {
+    padding: 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    background: white;
+    color: #4a5568;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.sensor-btn:hover {
+    background: #667eea;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(102, 126, 234, 0.2);
+}
+
+.sensor-status {
+    background: white;
+    padding: 13px 15px;
+    border-radius: 11px;
+    border: 2px solid #e2e8f0;
+    font-family: 'Courier New', monospace;
+    font-size: 15px;
+    color: #4a5568;
+    margin-bottom: 18px;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+}
+
+.fingerprint-preview {
+    text-align: center;
+    margin-top: 18px;
+}
+
+#fpimage {
+    max-width: 190px;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    transition: all 0.3s ease;
+}
+
+#fpimage:hover {
+    transform: scale(1.05);
+}
+
+/* ==================== MENSAJES ==================== */
+.messages {
+    margin-top: 20px;
+}
+
+.error {
+    background: linear-gradient(135deg, #fed7d7, #feb2b2);
+    color: #c53030;
+    padding: 16px;
+    border-radius: 12px;
+    border-left: 4px solid #f56565;
+    animation: slideIn 0.5s ease;
+}
+
+.success {
+    background: linear-gradient(135deg, #c6f6d5, #9ae6b4);
+    color: #276749;
+    padding: 16px;
+    border-radius: 12px;
+    border-left: 4px solid #48bb78;
+    animation: slideIn 0.5s ease;
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-12px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+}
+
+/* ==================== PARTICULAS DECORATIVAS ==================== */
+.particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.particle {
+    position: absolute;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 50%;
+    opacity: 0.1;
+    animation: float 6s infinite ease-in-out;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-22px) rotate(180deg); }
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 900px) {
+    .login-columns {
+        flex-direction: column;
+        gap: 28px;
+    }
+}
+
+@media (max-width: 480px) {
+    .login-container {
+        padding: 28px;
+    }
+
+    .login-left, .login-right {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 1.9em;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <div class="login-container" id="loginContainer">
+        <div class="particles" id="particles"></div>
+        
+        <div class="login-header">
+            <div class="logo">
+                <div class="fingerprint-icon">
+                    <i class="lock-animation">🔒</i>
+                    <span>🖐️</span>
+                </div>
+            </div>
+            <h1>BioAuth</h1>
+            <p class="subtitle">Sistema de Autenticación Biométrica</p>
+        </div>
+
+
+
+
+        <div class="login-columns">
+
+            <!-- IZQUIERDA: Formulario de login -->
+            <div class="login-left">
+                <form method="post" id="loginForm">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label for="username">👤 Usuario</label>
+                        <div class="input-with-icon">
+                            <span class="input-icon">👤</span>
+                            <input type="text" id="username" name="username" placeholder="Ingrese su usuario" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">🔒 Contraseña</label>
+                        <div class="input-with-icon">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="password" name="password" placeholder="Ingrese su contraseña" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modelo">🤖 Modelo de Detección</label>
+                        <div class="input-with-icon">
+                            <span class="input-icon">🤖</span>
+                            <select id="modelo" name="modelo" required>
+                                {% for modelo in modelos %}
+                                    <option value="{{ modelo.value }}" 
+                                        {% if modelo.value == modelo_predeterminado %}selected{% endif %}>
+                                        {{ modelo.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="model-info" id="modelInfo">
+                            {{ modelos.0.description }}
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="fingerprint_data" name="fingerprint_data">
+                    
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <span class="btn-text">🚀 Iniciar Sesión</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- DERECHA: sección biométrica -->
+            <div class="login-right">
+                <div class="sensor-section">
+                    <div class="sensor-header">
+                        <div class="sensor-icon">🖐️</div>
+                        <div class="sensor-title">Autenticación Biométrica</div>
+                    </div>
+                    
+                    <div class="sensor-controls">
+                        <button type="button" class="sensor-btn" onclick="capturarHuella()">
+                            📷 Capturar Huella
+                        </button>
+                        <button type="button" class="sensor-btn" onclick="verificarConexion()">
+                            🔍 Verificar Conexión
+                        </button>
+                    </div>
+                    
+                    <div class="sensor-status" id="state">
+                        Estado del sensor: Listo
+                    </div>
+                    
+                    <div class="fingerprint-preview">
+                        <img id="fpimage" style="display: none;" alt="Huella capturada">
+                    </div>
+                    
+                    <div id="sensor-result"></div>
+                </div>
+            </div>
+
+        </div>
+
+        {% if error %}
+            <div class="messages">
+                <div class="error">{{ error }}</div>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Crear partículas de fondo
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 15;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 20 + 5;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const delay = Math.random() * 5;
+                const duration = Math.random() * 3 + 3;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}%`;
+                particle.style.top = `${posY}%`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.animationDuration = `${duration}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Actualizar información del modelo seleccionado
+        // En el script de login.html, actualiza updateModelInfo():
+        // Actualizar información del modelo seleccionado
+        function updateModelInfo() {
+            const modelSelect = document.getElementById('modelo');
+            const modelInfo = document.getElementById('modelInfo');
+            
+            const modelDescriptions = {
+                'fusion_pad': 'Fusion-PAD: Modelo ensemble que combina ResNet y EfficientNet',
+                'umetric_net': 'U-MetricNet: Modelo con aprendizaje métrico y Center Loss',
+                'texphase_fusion': 'TexPhase-Fusion: Modelo que fusiona características CNN y de textura LBP/LPQ',
+                "padgan_pp": "PADGAN++: Modelo adversarial con atención CBAM para detección de spoofing",
+                "crossfreq_vit": "CrossFreq-ViT: Modelo Vision Transformer que integra información espacial y frecuencial"
+            };
+            
+            modelInfo.textContent = modelDescriptions[modelSelect.value] || 'Seleccione un modelo';
+        }
+
+        // Nueva función para probar conexión con modelo específico
+        // Nueva función para probar conexión con modelo específico
+        async function testModelConnection(model) {
+            const resultDiv = document.getElementById('sensor-result');
+            
+            try {
+                console.log(`🔍 Probando modelo: ${model}`);
+                
+                const response = await fetch('/cuentas/test_model_connection/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}',
+                    },
+                    body: JSON.stringify({ model: model })
+                });
+                
+                console.log(`📊 Respuesta HTTP: ${response.status}`);
+                
+                const data = await response.json();
+                console.log(`📦 Datos recibidos:`, data);
+                
+                if (data.success) {
+                    console.log(`✅ Modelo ${model} disponible`);
+                    return { success: true, message: data.message };
+                } else {
+                    console.log(`❌ Modelo ${model} falló:`, data.error);
+                    return { success: false, error: data.error };
+                }
+            } catch (error) {
+                console.log(`💥 Error en testModelConnection:`, error);
+                return { success: false, error: error.message };
+            }
+        }
+
+        // Probar el modelo actualmente seleccionado
+        async function testCurrentModel() {
+            const modelSelect = document.getElementById('modelo');
+            const modelName = modelSelect.options[modelSelect.selectedIndex].text;
+            const resultDiv = document.getElementById('sensor-result');
+            
+            resultDiv.innerHTML = `<div class="success"><span class="loading"></span>Probando ${modelName}...</div>`;
+            
+            const testResult = await testModelConnection(modelSelect.value);
+            
+            if (testResult.success) {
+                resultDiv.innerHTML = `<div class="success">✅ ${modelName}: ${testResult.message}</div>`;
+            } else {
+                resultDiv.innerHTML = `<div class="error">❌ ${modelName}: ${testResult.error}</div>`;
+            }
+        }
+
+        // Verificar conexión con el backend
+        async function verificarConexion() {
+            const resultDiv = document.getElementById('sensor-result');
+            const stateDiv = document.getElementById('state');
+            
+            resultDiv.innerHTML = '<div class="success"><span class="loading"></span>Verificando conexión...</div>';
+            stateDiv.textContent = 'Estado del sensor: Verificando conexión...';
+            
+            try {
+                const response = await fetch('/cuentas/health-check/');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const modelsStatus = data.models_status || {};
+                    let modelsText = '';
+                    
+                    for (const [model, status] of Object.entries(modelsStatus)) {
+                        modelsText += `${model}: ${status} `;
+                    }
+                    
+                    resultDiv.innerHTML = `<div class="success">✅ ${data.status} - Backend funcionando</div>`;
+                    if (modelsText) {
+                        resultDiv.innerHTML += `<div class="success">🤖 ${modelsText}</div>`;
+                    }
+                    stateDiv.textContent = 'Estado del sensor: Conectado y listo';
+                    stateDiv.style.borderColor = '#48bb78';
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ ${data.status}: ${data.error}</div>`;
+                    stateDiv.textContent = 'Estado del sensor: Error de conexión';
+                    stateDiv.style.borderColor = '#f56565';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error de conexión: ${error}</div>`;
+                stateDiv.textContent = 'Estado del sensor: Error de conexión';
+                stateDiv.style.borderColor = '#f56565';
+            }
+        }
+
+        // Capturar huella desde el sensor
+        async function capturarHuella() {
+            const resultDiv = document.getElementById('sensor-result');
+            const stateDiv = document.getElementById('state');
+            const fpImage = document.getElementById('fpimage');
+            const submitBtn = document.getElementById('submitBtn');
+            const modelSelect = document.getElementById('modelo');
+            
+            resultDiv.innerHTML = '<div class="success"><span class="loading"></span>Capturando huella...</div>';
+            stateDiv.textContent = 'Estado del sensor: Capturando huella...';
+            stateDiv.style.borderColor = '#ed8936';
+            
+            try {
+                const response = await fetch('/cuentas/capturar-huella/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                    },
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `<div class="success">✅ ${data.message}</div>`;
+                    stateDiv.textContent = 'Estado del sensor: Huella capturada exitosamente';
+                    stateDiv.style.borderColor = '#48bb78';
+                    
+                    // Mostrar imagen de la huella
+                    if (data.image_base64) {
+                        fpImage.src = "data:image/png;base64," + data.image_base64;
+                        fpImage.style.display = 'block';
+                        
+                        // Guardar datos de la huella en el formulario
+                        document.getElementById('fingerprint_data').value = data.image_base64;
+                        
+                        // Animación de éxito
+                        document.getElementById('loginContainer').classList.add('authenticated');
+                        
+                        // Obtener el modelo seleccionado
+                        const modelSelect = document.getElementById('modelo');
+                        const modelName = modelSelect.options[modelSelect.selectedIndex].text;
+                        
+                        // Probar conexión con el modelo seleccionado
+                        const testResult = await testModelConnection(modelSelect.value);
+                        if (testResult.success) {
+                            submitBtn.innerHTML = `<span class="btn-text">✅ Listo para autenticar (${modelName})</span>`;
+                            submitBtn.style.background = 'linear-gradient(135deg, #48bb78, #38a169)';
+                        } else {
+                            submitBtn.innerHTML = `<span class="btn-text">⚠️ Modelo no disponible (${modelName})</span>`;
+                            submitBtn.style.background = 'linear-gradient(135deg, #ed8936, #dd6b20)';
+                            resultDiv.innerHTML += `<div class="error">⚠️ ${testResult.error}</div>`;
+                        }
+                        
+                        setTimeout(() => {
+                            document.getElementById('loginContainer').classList.remove('authenticated');
+                        }, 2000);
+                    }
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ ${data.error}</div>`;
+                    stateDiv.textContent = 'Estado del sensor: Error en captura';
+                    stateDiv.style.borderColor = '#f56565';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error de conexión: ${error}</div>`;
+                stateDiv.textContent = 'Estado del sensor: Error de conexión';
+                stateDiv.style.borderColor = '#f56565';
+            }
+        }
+
+        // Enviar formulario con huella capturada
+        document.getElementById('loginForm').onsubmit = async function(e) {
+            const fingerprintData = document.getElementById('fingerprint_data').value;
+            const submitBtn = document.getElementById('submitBtn');
+            const modelSelect = document.getElementById('modelo');
+            const modelName = modelSelect.options[modelSelect.selectedIndex].text;
+            
+            if (!fingerprintData) {
+                e.preventDefault();
+                const resultDiv = document.getElementById('sensor-result');
+                resultDiv.innerHTML = '<div class="error">❌ Por favor, capture una huella primero</div>';
+                
+                // Animación de error
+                submitBtn.style.background = 'linear-gradient(135deg, #f56565, #e53e3e)';
+                submitBtn.innerHTML = '<span class="btn-text">❌ Capture huella primero</span>';
+                
+                setTimeout(() => {
+                    submitBtn.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+                    submitBtn.innerHTML = '<span class="btn-text">🚀 Iniciar Sesión</span>';
+                }, 2000);
+                
+                return false;
+            }
+            
+            // Verificar que el modelo esté disponible antes de enviar
+            const testResult = await testModelConnection(modelSelect.value);
+            if (!testResult.success) {
+                e.preventDefault();
+                const resultDiv = document.getElementById('sensor-result');
+                resultDiv.innerHTML = `<div class="error">❌ ${testResult.error} - No se puede autenticar</div>`;
+                
+                submitBtn.style.background = 'linear-gradient(135deg, #f56565, #e53e3e)';
+                submitBtn.innerHTML = '<span class="btn-text">❌ Modelo no disponible</span>';
+                
+                setTimeout(() => {
+                    submitBtn.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+                    submitBtn.innerHTML = '<span class="btn-text">🚀 Iniciar Sesión</span>';
+                }, 3000);
+                
+                return false;
+            }
+            
+            // Animación de envío
+            submitBtn.innerHTML = `<span class="loading"></span>Autenticando con ${modelName}...`;
+            submitBtn.disabled = true;
+            
+            return true;
+        };
+
+        // Efectos de hover en inputs
+        document.querySelectorAll('input, select').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Actualizar información del modelo cuando cambia
+        document.getElementById('modelo').addEventListener('change', updateModelInfo);
+
+        // Inicializar partículas y información del modelo
+        createParticles();
+        updateModelInfo();
+        
+        // Verificar conexión al cargar la página
+        setTimeout(verificarConexion, 1000);
+    </script>
+</body>
+</html>
